@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Quest — Class 11 Computer Science Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --peacock: #005f73;
+    --peacock-mid: #0a7d94;
+    --peacock-light: #1aafc0;
+    --copper: #1b4f72;
+    --copper-deep: #0d3349;
+    --copper-nitrate: #154360;
+    --accent-gold: #f0c040;
+    --accent-teal: #00e5ff;
+    --accent-coral: #ff6b6b;
+    --accent-green: #39ff14;
+    --text-bright: #e0f7fa;
+    --text-gold: #ffd700;
+    --text-glow: #00e5ff;
+    --bg-grad1: #011627;
+    --bg-grad2: #003a52;
+    --bg-grad3: #005f73;
+    --card-bg: rgba(0, 95, 115, 0.18);
+    --card-border: rgba(0, 229, 255, 0.3);
+    --correct: #39ff14;
+    --wrong: #ff4444;
+    --unattempted: #aaaaaa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #011627 0%, #003a52 30%, #005f73 55%, #0a3d62 75%, #011627 100%);
+    background-attachment: fixed;
+    color: var(--text-bright);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(0,229,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,95,115,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 30% at 50% 100%, rgba(1,22,39,0.6) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* GRID PARTICLES */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { position: relative; z-index: 1; }
+
+  /* ===== WELCOME SCREEN ===== */
+  #welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .game-logo {
+    margin-bottom: 10px;
+    animation: floatIn 1s ease-out;
+  }
+
+  .logo-icon {
+    font-size: 80px;
+    display: block;
+    animation: pulse-glow 2s infinite;
+    filter: drop-shadow(0 0 20px var(--accent-teal));
+  }
+
+  .game-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, #00e5ff, #ffd700, #00e5ff);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s infinite linear;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .game-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    color: var(--accent-teal);
+    letter-spacing: 3px;
+    margin: 10px 0 5px;
+    text-transform: uppercase;
+  }
+
+  .game-chapter {
+    font-size: 0.95rem;
+    color: rgba(224,247,250,0.6);
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+
+  .welcome-card {
+    background: linear-gradient(135deg, rgba(0,95,115,0.3), rgba(0,62,88,0.4));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 35px 50px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(0,229,255,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin-bottom: 30px;
+    animation: slideUp 0.8s ease-out 0.3s both;
+  }
+
+  .welcome-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--accent-gold);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .rules-list {
+    list-style: none;
+    text-align: left;
+  }
+
+  .rules-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,229,255,0.1);
+    font-size: 0.95rem;
+    color: var(--text-bright);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .rules-list li:last-child { border-bottom: none; }
+
+  .rules-list li span.bullet {
+    color: var(--accent-teal);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .name-input-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    animation: slideUp 0.8s ease-out 0.5s both;
+  }
+
+  .name-input-area label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+  }
+
+  .name-input {
+    background: rgba(0,60,80,0.6);
+    border: 2px solid var(--peacock-light);
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-size: 1.1rem;
+    font-family: 'Exo 2', sans-serif;
+    color: var(--text-bright);
+    width: 340px;
+    max-width: 100%;
+    text-align: center;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .name-input:focus {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  }
+
+  .name-input::placeholder { color: rgba(224,247,250,0.35); }
+
+  .btn-start {
+    padding: 16px 60px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #005f73, #00b4d8, #005f73);
+    background-size: 200%;
+    border: 2px solid var(--accent-teal);
+    border-radius: 50px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(0,180,216,0.4);
+    animation: shimmer 3s infinite linear;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 50px rgba(0,229,255,0.6);
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen { display: none; padding: 20px; min-height: 100vh; }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+    background: linear-gradient(90deg, rgba(0,95,115,0.3), rgba(0,62,88,0.4));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 15px 25px;
+    backdrop-filter: blur(8px);
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .player-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--peacock-light), var(--accent-teal));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #011627;
+    font-family: 'Orbitron', monospace;
+    box-shadow: 0 0 15px rgba(0,229,255,0.4);
+  }
+
+  .player-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-teal);
+  }
+
+  .score-board {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(224,247,250,0.5);
+  }
+
+  .score-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .score-val.correct { color: var(--correct); }
+  .score-val.wrong { color: var(--wrong); }
+  .score-val.unattempted { color: var(--unattempted); }
+
+  .timer-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .timer-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(224,247,250,0.5);
+    text-transform: uppercase;
+  }
+
+  #timer-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent-gold);
+    text-shadow: 0 0 15px rgba(240,192,64,0.6);
+    transition: color 0.3s;
+  }
+
+  #timer-display.urgent { color: var(--wrong); animation: blink 0.5s infinite; }
+
+  .progress-bar-wrap {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--peacock-light), var(--accent-teal));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px rgba(0,229,255,0.5);
+  }
+
+  .progress-label {
+    font-size: 0.8rem;
+    color: rgba(224,247,250,0.6);
+    text-align: right;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+
+  /* BLOCKS GRID */
+  .blocks-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--accent-teal);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  .blocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+    gap: 12px;
+    max-width: 900px;
+    margin: 0 auto 30px;
+  }
+
+  .block {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid rgba(0,229,255,0.25);
+    background: linear-gradient(135deg, rgba(0,95,115,0.5), rgba(0,50,75,0.7));
+    color: var(--text-bright);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    user-select: none;
+  }
+
+  .block::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.12) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .block:hover:not(.answered):not(.wrong-block) {
+    transform: scale(1.12) translateY(-4px);
+    border-color: var(--accent-teal);
+    box-shadow: 0 8px 30px rgba(0,229,255,0.35);
+  }
+
+  .block:hover:not(.answered):not(.wrong-block)::before { opacity: 1; }
+
+  .block.answered {
+    background: linear-gradient(135deg, rgba(57,255,20,0.2), rgba(0,100,0,0.3));
+    border-color: var(--correct);
+    color: var(--correct);
+    cursor: default;
+    box-shadow: 0 0 15px rgba(57,255,20,0.25);
+    transform: scale(0.95);
+  }
+
+  .block.answered::after {
+    content: '✓';
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    font-size: 0.75rem;
+    color: var(--correct);
+  }
+
+  .block.wrong-block {
+    background: linear-gradient(135deg, rgba(255,68,68,0.2), rgba(100,0,0,0.3));
+    border-color: var(--wrong);
+    color: var(--wrong);
+    cursor: default;
+    box-shadow: 0 0 15px rgba(255,68,68,0.2);
+    transform: scale(0.95);
+  }
+
+  .block.wrong-block::after {
+    content: '✗';
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    font-size: 0.75rem;
+    color: var(--wrong);
+  }
+
+  .block.popping {
+    animation: blockPop 0.4s ease;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(1,22,39,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: linear-gradient(145deg, #002d3d, #003a52, #005f73);
+    border: 2px solid var(--accent-teal);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 620px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(0,229,255,0.25), 0 30px 60px rgba(0,0,0,0.5);
+    animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+
+  .modal-q-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .modal-category {
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    color: rgba(224,247,250,0.5);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding: 4px 12px;
+    background: rgba(0,229,255,0.1);
+    border-radius: 50px;
+    display: inline-block;
+  }
+
+  .modal-question {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+
+  .option-btn {
+    background: rgba(0,60,80,0.6);
+    border: 2px solid rgba(0,229,255,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: left;
+    color: var(--text-bright);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn .opt-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-teal);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent-teal);
+    background: rgba(0,100,130,0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,229,255,0.2);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent-gold);
+    background: rgba(240,192,64,0.15);
+  }
+
+  .option-btn.correct-ans {
+    border-color: var(--correct);
+    background: rgba(57,255,20,0.15);
+    color: var(--correct);
+  }
+
+  .option-btn.wrong-ans {
+    border-color: var(--wrong);
+    background: rgba(255,68,68,0.15);
+    color: var(--wrong);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .btn-submit-ans {
+    padding: 13px 35px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--peacock), var(--peacock-light));
+    border: 2px solid var(--accent-teal);
+    border-radius: 50px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .btn-submit-ans:hover {
+    box-shadow: 0 0 25px rgba(0,229,255,0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-skip {
+    padding: 13px 25px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.85rem;
+    background: transparent;
+    border: 2px solid rgba(224,247,250,0.25);
+    border-radius: 50px;
+    color: rgba(224,247,250,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-skip:hover {
+    border-color: rgba(224,247,250,0.5);
+    color: var(--text-bright);
+  }
+
+  .feedback-box {
+    display: none;
+    padding: 14px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .feedback-box.correct-fb {
+    background: rgba(57,255,20,0.12);
+    border: 1px solid var(--correct);
+    color: var(--correct);
+  }
+
+  .feedback-box.wrong-fb {
+    background: rgba(255,68,68,0.12);
+    border: 1px solid var(--wrong);
+    color: var(--wrong);
+  }
+
+  /* SUBMIT GAME BUTTON */
+  .submit-game-wrap {
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  .btn-submit-game {
+    padding: 16px 55px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #c0392b, #e74c3c, #c0392b);
+    background-size: 200%;
+    border: 2px solid #ff6b6b;
+    border-radius: 50px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(231,76,60,0.4);
+    animation: shimmer 3s infinite;
+    text-transform: uppercase;
+  }
+
+  .btn-submit-game:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 50px rgba(231,76,60,0.6);
+  }
+
+  /* ===== RESULTS SCREEN ===== */
+  #results-screen {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .trophy-wrap {
+    font-size: 100px;
+    display: block;
+    animation: trophyBounce 1s cubic-bezier(0.34,1.56,0.64,1) 0.3s both, trophyGlow 2s infinite 1.3s;
+    filter: drop-shadow(0 0 30px gold);
+  }
+
+  .results-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, #ffd700, #ff8c00, #ffd700);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2.5s infinite linear;
+    margin: 15px 0 5px;
+  }
+
+  .results-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent-teal);
+    letter-spacing: 3px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 30px auto;
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, rgba(0,95,115,0.3), rgba(0,50,80,0.4));
+    border: 2px solid;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    animation: slideUp 0.6s ease-out both;
+    backdrop-filter: blur(8px);
+  }
+
+  .result-card.correct-card { border-color: var(--correct); box-shadow: 0 0 20px rgba(57,255,20,0.15); }
+  .result-card.wrong-card { border-color: var(--wrong); box-shadow: 0 0 20px rgba(255,68,68,0.15); }
+  .result-card.unattempted-card { border-color: var(--unattempted); }
+  .result-card.score-card { border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(240,192,64,0.2); }
+
+  .result-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .result-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin-bottom: 5px;
+  }
+  .result-card.correct-card .result-num { color: var(--correct); }
+  .result-card.wrong-card .result-num { color: var(--wrong); }
+  .result-card.unattempted-card .result-num { color: var(--unattempted); }
+  .result-card.score-card .result-num { color: var(--accent-gold); }
+
+  .result-lbl {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(224,247,250,0.6);
+  }
+
+  .result-pct {
+    font-size: 0.85rem;
+    color: rgba(224,247,250,0.4);
+    margin-top: 4px;
+  }
+
+  /* PIE CHART */
+  .chart-section {
+    max-width: 500px;
+    margin: 30px auto;
+    text-align: center;
+  }
+
+  .chart-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  #pie-chart {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(0,229,255,0.2));
+  }
+
+  .chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-bright);
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* PERFORMANCE MESSAGE */
+  .performance-msg {
+    max-width: 700px;
+    margin: 25px auto;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(0,95,115,0.25), rgba(0,50,80,0.35));
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 25px 35px;
+    backdrop-filter: blur(8px);
+  }
+
+  .perf-grade {
+    font-family: 'Orbitron', monospace;
+    font-size: 3.5rem;
+    font-weight: 900;
+  }
+
+  .perf-msg {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    color: var(--text-bright);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .btn-play-again {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 16px 50px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--peacock), var(--peacock-light));
+    border: 2px solid var(--accent-teal);
+    border-radius: 50px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    box-shadow: 0 0 25px rgba(0,229,255,0.3);
+  }
+
+  .btn-play-again:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 45px rgba(0,229,255,0.5);
+  }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  /* ANSWER REVIEW */
+  .review-section {
+    max-width: 800px;
+    margin: 30px auto;
+  }
+
+  .review-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: var(--accent-teal);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .review-item {
+    background: rgba(0,50,80,0.4);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    border-left: 4px solid;
+    backdrop-filter: blur(6px);
+    animation: slideUp 0.4s ease-out both;
+  }
+
+  .review-item.r-correct { border-color: var(--correct); }
+  .review-item.r-wrong { border-color: var(--wrong); }
+  .review-item.r-skip { border-color: var(--unattempted); }
+
+  .review-q {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+  }
+
+  .review-detail {
+    font-size: 0.85rem;
+    color: rgba(224,247,250,0.6);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .r-your { color: var(--wrong); }
+  .r-correct-lbl { color: var(--correct); }
+
+  /* TIME'S UP OVERLAY */
+  .times-up-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(1,22,39,0.92);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .times-up-overlay.active { display: flex; }
+
+  .times-up-box {
+    text-align: center;
+    animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .times-up-emoji { font-size: 80px; display: block; }
+
+  .times-up-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--wrong);
+    text-shadow: 0 0 30px rgba(255,68,68,0.7);
+    margin: 15px 0;
+    animation: pulse-glow 1s infinite;
+  }
+
+  /* ANIMATIONS */
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.02); }
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.8) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes blockPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.3); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes trophyBounce {
+    from { opacity: 0; transform: scale(0) rotate(-15deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes trophyGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px gold); }
+    50% { filter: drop-shadow(0 0 50px gold) drop-shadow(0 0 80px orange); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  ::-webkit-scrollbar-thumb { background: var(--peacock-light); border-radius: 4px; }
+
+  @media (max-width: 600px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .modal-box { padding: 25px 20px; }
+    .blocks-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+    .game-header { flex-direction: column; }
+    .welcome-card { padding: 25px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== WELCOME SCREEN ===== -->
+<div id="welcome-screen" class="screen">
+  <div class="game-logo">
+    <span class="logo-icon">💻</span>
+  </div>
+  <h1 class="game-title">CS Quest</h1>
+  <div class="game-subtitle">Class 11 — Computer Science</div>
+  <div class="game-chapter">CBSE Unit 1 · Chapter 1 · Computer System Overview</div>
+
+  <div class="welcome-card">
+    <h3>⚡ Game Rules</h3>
+    <ul class="rules-list">
+      <li><span class="bullet">▶</span> 50 numbered blocks — each hides a question.</li>
+      <li><span class="bullet">▶</span> Click any block to reveal its question with 4 options.</li>
+      <li><span class="bullet">▶</span> Choose the correct answer to crack the block (green ✓).</li>
+      <li><span class="bullet">▶</span> Wrong answer marks it red ✗ — you still move on!</li>
+      <li><span class="bullet">▶</span> You have <strong>60 minutes</strong> to attempt all 50 questions.</li>
+      <li><span class="bullet">▶</span> Click <em>Submit</em> anytime or wait for time to end.</li>
+      <li><span class="bullet">▶</span> Score, pie chart & full review shown at the end!</li>
+    </ul>
+  </div>
+
+  <div class="name-input-area">
+    <label for="student-name">Enter Your Name</label>
+    <input type="text" id="student-name" class="name-input" placeholder="e.g. Arjun Sharma" maxlength="40" autocomplete="off">
+    <button class="btn-start" onclick="startGame()">🚀 Launch Game</button>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="player-info">
+      <div class="player-avatar" id="player-initial">A</div>
+      <div>
+        <div class="player-name" id="player-name-display">Player</div>
+        <div style="font-size:0.75rem;color:rgba(224,247,250,0.4);letter-spacing:1px;">CS QUEST</div>
+      </div>
+    </div>
+    <div class="score-board">
+      <div class="score-item">
+        <div class="score-label">Correct</div>
+        <div class="score-val correct" id="score-correct">0</div>
+      </div>
+      <div class="score-item">
+        <div class="score-label">Wrong</div>
+        <div class="score-val wrong" id="score-wrong">0</div>
+      </div>
+      <div class="score-item">
+        <div class="score-label">Skipped</div>
+        <div class="score-val unattempted" id="score-skip">0</div>
+      </div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">⏱ Time Left</div>
+      <div id="timer-display">60:00</div>
+    </div>
+  </div>
+
+  <div class="progress-label" id="progress-label">0 / 50 Attempted</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="blocks-title">🔢 Select a Number Block to Begin</div>
+  <div class="blocks-grid" id="blocks-grid"></div>
+
+  <div class="submit-game-wrap">
+    <button class="btn-submit-game" onclick="confirmSubmit()">🏁 Submit &amp; See Results</button>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="q-modal">
+  <div class="modal-box">
+    <div class="modal-q-num" id="modal-q-num">QUESTION #1</div>
+    <span class="modal-category" id="modal-category">Topic</span>
+    <div class="modal-question" id="modal-question">Question text here</div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="modal-actions">
+      <button class="btn-skip" id="btn-skip" onclick="skipQuestion()">Skip</button>
+      <button class="btn-submit-ans" id="btn-submit-ans" onclick="submitAnswer()">Submit Answer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TIMES UP ===== -->
+<div class="times-up-overlay" id="times-up-overlay">
+  <div class="times-up-box">
+    <span class="times-up-emoji">⏰</span>
+    <div class="times-up-title">TIME'S UP!</div>
+    <div style="font-size:1.1rem;color:var(--text-bright);margin-bottom:20px;">Calculating your results...</div>
+  </div>
+</div>
+
+<!-- ===== RESULTS SCREEN ===== -->
+<div id="results-screen" class="screen">
+  <div class="results-header">
+    <span class="trophy-wrap" id="trophy-emoji">🏆</span>
+    <div class="results-title" id="results-title">CONGRATULATIONS!</div>
+    <div class="results-name" id="results-name-display"></div>
+  </div>
+
+  <div class="results-grid">
+    <div class="result-card correct-card" style="animation-delay:0.1s">
+      <div class="result-icon">✅</div>
+      <div class="result-num" id="res-correct">0</div>
+      <div class="result-lbl">Correct</div>
+      <div class="result-pct" id="res-correct-pct">0%</div>
+    </div>
+    <div class="result-card wrong-card" style="animation-delay:0.2s">
+      <div class="result-icon">❌</div>
+      <div class="result-num" id="res-wrong">0</div>
+      <div class="result-lbl">Wrong</div>
+      <div class="result-pct" id="res-wrong-pct">0%</div>
+    </div>
+    <div class="result-card unattempted-card" style="animation-delay:0.3s">
+      <div class="result-icon">⏭️</div>
+      <div class="result-num" id="res-skip">0</div>
+      <div class="result-lbl">Unattempted</div>
+      <div class="result-pct" id="res-skip-pct">0%</div>
+    </div>
+    <div class="result-card score-card" style="animation-delay:0.4s">
+      <div class="result-icon">🎯</div>
+      <div class="result-num" id="res-score">0%</div>
+      <div class="result-lbl">Score</div>
+      <div class="result-pct" id="res-marks">0 / 50</div>
+    </div>
+  </div>
+
+  <div class="performance-msg">
+    <div class="perf-grade" id="perf-grade">A+</div>
+    <div class="perf-msg" id="perf-msg">Outstanding performance!</div>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">📊 Score Distribution</div>
+    <canvas id="pie-chart" width="320" height="320"></canvas>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#39ff14"></div>Correct</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff4444"></div>Wrong</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#888"></div>Unattempted</div>
+    </div>
+  </div>
+
+  <div class="review-section">
+    <div class="review-title">📋 Answer Review</div>
+    <div id="review-list"></div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:60px;">
+    <button class="btn-play-again" onclick="playAgain()">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+// ========== QUESTION BANK (50 questions) ==========
+const questions = [
+  // INPUT DEVICES
+  {q:"Which of the following is an input device?", opts:["Monitor","Keyboard","Printer","Speaker"], ans:1, cat:"Input Devices"},
+  {q:"A scanner converts physical documents into:", opts:["Audio signals","Digital data","Printed copies","Video signals"], ans:1, cat:"Input Devices"},
+  {q:"Which input device uses light to detect movement on a surface?", opts:["Joystick","Light pen","Optical mouse","Trackball"], ans:2, cat:"Input Devices"},
+  {q:"Barcode readers use which technology to read barcodes?", opts:["Magnetic field","Laser light","Infrared heat","Radio waves"], ans:1, cat:"Input Devices"},
+  {q:"Which device allows a user to draw directly on screen?", opts:["Trackpad","Graphics tablet","Joy pad","MICR"], ans:1, cat:"Input Devices"},
+  {q:"OCR stands for:", opts:["Optical Character Recognition","Output Character Reader","Optical Code Reader","Output Code Recognition"], ans:0, cat:"Input Devices"},
+  {q:"MICR technology is primarily used in:", opts:["Hospitals","Banking for cheques","Airports","Retail shops"], ans:1, cat:"Input Devices"},
+
+  // OUTPUT DEVICES
+  {q:"Which of the following is an output device?", opts:["Keyboard","Scanner","Inkjet Printer","Microphone"], ans:2, cat:"Output Devices"},
+  {q:"DPI stands for — and it measures print quality:", opts:["Data Per Inch","Dots Per Inch","Display Per Inch","Digital Print Index"], ans:1, cat:"Output Devices"},
+  {q:"A plotter is used to:", opts:["Store large files","Print high-quality graphics and blueprints","Display videos","Input voice data"], ans:1, cat:"Output Devices"},
+  {q:"Which monitor type uses liquid crystals to display images?", opts:["CRT","LED","LCD","Plasma"], ans:2, cat:"Output Devices"},
+  {q:"Speakers convert electrical signals into:", opts:["Light energy","Sound energy","Thermal energy","Mechanical energy"], ans:1, cat:"Output Devices"},
+  {q:"Resolution of a monitor is measured in:", opts:["Hz","Pixels","DPI","GB"], ans:1, cat:"Output Devices"},
+
+  // CPU
+  {q:"CPU stands for:", opts:["Central Program Unit","Central Processing Unit","Computer Processing Unit","Central Protocol Unit"], ans:1, cat:"CPU"},
+  {q:"Which part of the CPU performs arithmetic and logical operations?", opts:["Control Unit","ALU","Memory Unit","Register"], ans:1, cat:"CPU"},
+  {q:"The Control Unit (CU) of a CPU is responsible for:", opts:["Storing data permanently","Executing arithmetic operations","Directing operations of all CPU components","Connecting CPU to internet"], ans:2, cat:"CPU"},
+  {q:"CPU speed is measured in:", opts:["Bytes","Megapixels","GHz (Gigahertz)","Watts"], ans:2, cat:"CPU"},
+  {q:"Registers in a CPU are:", opts:["Permanent storage devices","Fastest memory inside the CPU","Optical memory units","Input buffers"], ans:1, cat:"CPU"},
+  {q:"Cache memory is located:", opts:["On the hard drive","Inside or close to the CPU","In the RAM slots","On the motherboard only"], ans:1, cat:"CPU"},
+  {q:"Which component is called the 'brain' of the computer?", opts:["RAM","Hard Disk","CPU","Motherboard"], ans:2, cat:"CPU"},
+
+  // MEMORY DEVICES
+  {q:"RAM stands for:", opts:["Read Access Memory","Random Access Memory","Rapid Access Module","Random Access Module"], ans:1, cat:"Memory Devices"},
+  {q:"Which type of memory is volatile?", opts:["ROM","Hard Disk","RAM","DVD"], ans:2, cat:"Memory Devices"},
+  {q:"ROM stores data that is:", opts:["Temporary and erasable","Permanent and non-volatile","Deleted after shutdown","Entered by user only"], ans:1, cat:"Memory Devices"},
+  {q:"Secondary storage is also known as:", opts:["Primary memory","Cache memory","Auxiliary memory","Virtual memory"], ans:2, cat:"Memory Devices"},
+  {q:"Which is the fastest memory in a computer system?", opts:["Hard Disk","RAM","Cache","ROM"], ans:2, cat:"Memory Devices"},
+  {q:"A Solid State Drive (SSD) stores data using:", opts:["Spinning magnetic disks","Optical laser","Flash memory chips","Magnetic tape"], ans:2, cat:"Memory Devices"},
+  {q:"EPROM stands for:", opts:["Erasable Programmable Read Only Memory","Electronic Programmable ROM","External Programmable ROM","Erasable Peripheral ROM"], ans:0, cat:"Memory Devices"},
+
+  // UNITS OF MEMORY
+  {q:"1 Kilobyte (KB) equals how many bytes?", opts:["100 bytes","512 bytes","1000 bytes","1024 bytes"], ans:3, cat:"Units of Memory"},
+  {q:"1 Gigabyte (GB) equals:", opts:["1024 MB","1000 KB","1024 KB","512 MB"], ans:0, cat:"Units of Memory"},
+  {q:"Which unit is larger — GB or TB?", opts:["GB is larger","TB is larger","They are equal","Depends on the computer"], ans:1, cat:"Units of Memory"},
+  {q:"1 Terabyte (TB) = ?", opts:["1024 GB","1000 MB","512 GB","1024 KB"], ans:0, cat:"Units of Memory"},
+  {q:"A bit is:", opts:["8 bytes","The smallest unit of data (0 or 1)","1 byte","1 kilobyte"], ans:1, cat:"Units of Memory"},
+  {q:"8 bits make:", opts:["1 Kilobyte","1 Nibble","1 Byte","1 Word"], ans:2, cat:"Units of Memory"},
+
+  // BUSES
+  {q:"A bus in a computer system is:", opts:["A wireless network device","A set of wires for data transfer between components","An input peripheral","An output device"], ans:1, cat:"Buses"},
+  {q:"Which bus carries memory addresses from CPU to memory?", opts:["Data Bus","Control Bus","Address Bus","System Bus"], ans:2, cat:"Buses"},
+  {q:"The data bus is:", opts:["Unidirectional only","Bidirectional — data flows both ways","Only from CPU to RAM","Only from RAM to CPU"], ans:1, cat:"Buses"},
+  {q:"Width of an address bus determines:", opts:["Speed of data transfer","How much memory the CPU can address","Color depth of display","Number of output devices"], ans:1, cat:"Buses"},
+
+  // OPERATING SYSTEM
+  {q:"An Operating System is:", opts:["Application software like MS Word","System software that manages hardware and software resources","A type of programming language","A networking protocol"], ans:1, cat:"Operating System"},
+  {q:"Which of the following is NOT an Operating System?", opts:["Windows 11","Ubuntu","MS Excel","macOS"], ans:2, cat:"Operating System"},
+  {q:"The OS acts as an interface between:", opts:["User and Operating System","Hardware and Application Software","Input and Output devices","CPU and Monitor"], ans:1, cat:"Operating System"},
+  {q:"Booting refers to:", opts:["Shutting down the computer","Loading the OS into RAM at startup","Installing new software","Formatting a hard disk"], ans:1, cat:"Operating System"},
+  {q:"Which OS function manages how CPU time is shared among processes?", opts:["Memory Management","File Management","Process Management","Device Management"], ans:2, cat:"OS Functions"},
+
+  // TYPES OF OS
+  {q:"Which OS type allows multiple users to use the computer simultaneously?", opts:["Single-user OS","Multi-user OS","Batch OS","Real-time OS"], ans:1, cat:"Types of OS"},
+  {q:"A Real-Time Operating System (RTOS) is used in:", opts:["Desktop computers","ATMs and missile guidance systems","Mobile phones only","Gaming consoles only"], ans:1, cat:"Types of OS"},
+  {q:"In a Batch Operating System, jobs are:", opts:["Executed one by one interactively","Grouped and executed without user interaction","Processed simultaneously","Shared across a network"], ans:1, cat:"Types of OS"},
+  {q:"Distributed OS manages resources across:", opts:["A single powerful computer","Multiple computers connected in a network","Only mobile devices","A single CPU with many cores"], ans:1, cat:"Types of OS"},
+
+  // APPLICATION & SYSTEM SOFTWARE
+  {q:"Which of these is System Software?", opts:["VLC Media Player","Compiler","MS PowerPoint","Google Chrome"], ans:1, cat:"Software Types"},
+  {q:"Application software is designed to:", opts:["Manage hardware resources","Help users perform specific tasks","Load the operating system","Control memory allocation"], ans:1, cat:"Software Types"},
+  {q:"A compiler:", opts:["Executes programs line by line","Translates entire high-level code to machine code at once","Manages computer memory","Prints documents"], ans:1, cat:"Software Types"},
+  {q:"Which of the following is Application Software?", opts:["Device driver","BIOS","Tally ERP","Linker"], ans:2, cat:"Software Types"},
+];
+
+// Shuffle & assign to 50 blocks
+let blockQuestions = [...questions];
+for(let i = blockQuestions.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [blockQuestions[i], blockQuestions[j]] = [blockQuestions[j], blockQuestions[i]];
+}
+
+// State
+let playerName = '';
+let attempted = {};   // blockNum -> {selected, correct}
+let currentBlock = null;
+let selectedOption = null;
+let timerInterval = null;
+let totalSeconds = 60 * 60;
+let gameEnded = false;
+
+function startGame() {
+  const nameInput = document.getElementById('student-name').value.trim();
+  if (!nameInput) {
+    document.getElementById('student-name').style.borderColor = 'var(--wrong)';
+    document.getElementById('student-name').placeholder = 'Please enter your name!';
+    return;
+  }
+  playerName = nameInput;
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  document.getElementById('player-name-display').textContent = playerName;
+  document.getElementById('player-initial').textContent = playerName[0].toUpperCase();
+  buildBlocks();
+  startTimer();
+}
+
+function buildBlocks() {
+  const grid = document.getElementById('blocks-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 50; i++) {
+    const div = document.createElement('div');
+    div.className = 'block';
+    div.id = 'block-' + i;
+    div.textContent = i;
+    div.onclick = () => openBlock(i);
+    grid.appendChild(div);
+  }
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    totalSeconds--;
+    updateTimerDisplay();
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      timesUp();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  const disp = document.getElementById('timer-display');
+  disp.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  if (totalSeconds <= 120) disp.classList.add('urgent');
+  else disp.classList.remove('urgent');
+}
+
+function openBlock(num) {
+  if (attempted[num] !== undefined) return; // already answered or skipped
+  currentBlock = num;
+  selectedOption = null;
+
+  const q = blockQuestions[num - 1];
+  document.getElementById('modal-q-num').textContent = `QUESTION #${num}`;
+  document.getElementById('modal-category').textContent = q.cat;
+  document.getElementById('modal-question').textContent = q.q;
+
+  const optGrid = document.getElementById('options-grid');
+  optGrid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[idx]}</span>${opt}`;
+    btn.onclick = () => selectOption(idx);
+    btn.id = 'opt-btn-' + idx;
+    optGrid.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('btn-submit-ans').disabled = false;
+  document.getElementById('btn-submit-ans').style.opacity = '1';
+  document.getElementById('btn-skip').style.display = 'inline-block';
+
+  const block = document.getElementById('block-' + num);
+  block.classList.add('popping');
+  setTimeout(() => block.classList.remove('popping'), 400);
+
+  document.getElementById('q-modal').classList.add('active');
+}
+
+function selectOption(idx) {
+  selectedOption = idx;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+}
+
+function submitAnswer() {
+  if (selectedOption === null) {
+    document.querySelectorAll('.option-btn').forEach(b => {
+      b.style.animation = 'none';
+      b.style.borderColor = 'var(--wrong)';
+      setTimeout(() => { b.style.borderColor = ''; }, 600);
+    });
+    return;
+  }
+
+  const q = blockQuestions[currentBlock - 1];
+  const correct = selectedOption === q.ans;
+
+  // Highlight options
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct-ans');
+    if (i === selectedOption && !correct) btn.classList.add('wrong-ans');
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+  if (correct) {
+    fb.className = 'feedback-box correct-fb';
+    fb.innerHTML = '✅ Correct! Well done!';
+  } else {
+    fb.className = 'feedback-box wrong-fb';
+    fb.innerHTML = `❌ Wrong! Correct answer: <strong>${q.opts[q.ans]}</strong>`;
+  }
+
+  // Record
+  attempted[currentBlock] = { selected: selectedOption, correct };
+  updateBlock(currentBlock, correct);
+  updateScores();
+
+  document.getElementById('btn-submit-ans').disabled = true;
+  document.getElementById('btn-submit-ans').style.opacity = '0.4';
+  document.getElementById('btn-skip').textContent = 'Close';
+  document.getElementById('btn-skip').onclick = closeModal;
+}
+
+function skipQuestion() {
+  if (attempted[currentBlock] !== undefined) { closeModal(); return; }
+  attempted[currentBlock] = { selected: null, correct: false, skipped: true };
+  updateBlock(currentBlock, null);
+  updateScores();
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('q-modal').classList.remove('active');
+  document.getElementById('btn-skip').textContent = 'Skip';
+  document.getElementById('btn-skip').onclick = skipQuestion;
+  currentBlock = null;
+  selectedOption = null;
+}
+
+function updateBlock(num, correct) {
+  const block = document.getElementById('block-' + num);
+  block.onclick = null;
+  if (correct === true) {
+    block.classList.add('answered');
+  } else if (correct === false) {
+    block.classList.add('wrong-block');
+  }
+}
+
+function updateScores() {
+  let c = 0, w = 0, s = 0;
+  Object.values(attempted).forEach(a => {
+    if (a.skipped) s++;
+    else if (a.correct) c++;
+    else w++;
+  });
+  document.getElementById('score-correct').textContent = c;
+  document.getElementById('score-wrong').textContent = w;
+  document.getElementById('score-skip').textContent = s;
+
+  const total = c + w + s;
+  document.getElementById('progress-label').textContent = `${total} / 50 Attempted`;
+  document.getElementById('progress-bar').style.width = (total / 50 * 100) + '%';
+}
+
+function confirmSubmit() {
+  if (gameEnded) return;
+  if (confirm('Are you sure you want to submit and see your results?')) {
+    endGame();
+  }
+}
+
+function timesUp() {
+  if (gameEnded) return;
+  document.getElementById('times-up-overlay').classList.add('active');
+  setTimeout(() => {
+    document.getElementById('times-up-overlay').classList.remove('active');
+    endGame();
+  }, 2500);
+}
+
+function endGame() {
+  if (gameEnded) return;
+  gameEnded = true;
+  clearInterval(timerInterval);
+  if (document.getElementById('q-modal').classList.contains('active')) closeModal();
+
+  // Mark all un-attempted as skipped
+  for (let i = 1; i <= 50; i++) {
+    if (attempted[i] === undefined) {
+      attempted[i] = { selected: null, correct: false, skipped: true };
+    }
+  }
+
+  showResults();
+}
+
+function showResults() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  let correct = 0, wrong = 0, skipped = 0;
+  Object.values(attempted).forEach(a => {
+    if (a.skipped) skipped++;
+    else if (a.correct) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / 50) * 100);
+
+  document.getElementById('results-name-display').textContent = `🎓 ${playerName}`;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skip').textContent = skipped;
+  document.getElementById('res-score').textContent = pct + '%';
+  document.getElementById('res-marks').textContent = `${correct} / 50 marks`;
+  document.getElementById('res-correct-pct').textContent = Math.round(correct/50*100) + '% of total';
+  document.getElementById('res-wrong-pct').textContent = Math.round(wrong/50*100) + '% of total';
+  document.getElementById('res-skip-pct').textContent = Math.round(skipped/50*100) + '% of total';
+
+  // Grade and performance
+  let grade, msg, trophy;
+  if (pct >= 90) {
+    grade = 'A+'; msg = '🌟 Outstanding! You are a Computer Science champion! Excellent mastery of all topics!'; trophy = '🏆';
+  } else if (pct >= 75) {
+    grade = 'A'; msg = '🎉 Excellent work! You have a strong understanding of Computer Systems. Keep it up!'; trophy = '🥇';
+  } else if (pct >= 60) {
+    grade = 'B'; msg = '👍 Good job! A solid performance. Review a few concepts and you\'ll ace it next time!'; trophy = '🥈';
+  } else if (pct >= 40) {
+    grade = 'C'; msg = '📚 Fair attempt. Focus on revising OS types, memory units and CPU components.'; trophy = '🥉';
+  } else {
+    grade = 'D'; msg = '💪 Keep trying! Go back to Chapter 1 and review all subtopics. You\'ve got this!'; trophy = '📖';
+  }
+
+  document.getElementById('trophy-emoji').textContent = trophy;
+  document.getElementById('results-title').textContent = pct >= 60 ? 'CONGRATULATIONS!' : 'KEEP IT UP!';
+  document.getElementById('perf-grade').textContent = grade;
+  document.getElementById('perf-grade').style.color = pct >= 75 ? 'var(--accent-gold)' : pct >= 50 ? 'var(--accent-teal)' : 'var(--wrong)';
+  document.getElementById('perf-msg').textContent = msg;
+
+  if (pct >= 60) launchConfetti();
+  drawPieChart(correct, wrong, skipped);
+  buildReview();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function drawPieChart(correct, wrong, skipped) {
+  const canvas = document.getElementById('pie-chart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 320;
+  canvas.height = 320;
+
+  const total = 50;
+  const data = [
+    { val: correct, color: '#39ff14', label: 'Correct' },
+    { val: wrong, color: '#ff4444', label: 'Wrong' },
+    { val: skipped, color: '#888888', label: 'Unattempted' },
+  ];
+
+  const cx = 160, cy = 160, r = 130, gap = 0.03;
+  let startAngle = -Math.PI / 2;
+
+  data.forEach((d, i) => {
+    if (d.val === 0) return;
+    const slice = (d.val / total) * (2 * Math.PI);
+    const endAngle = startAngle + slice - gap;
+
+    // Shadow
+    ctx.save();
+    ctx.shadowColor = d.color;
+    ctx.shadowBlur = 18;
+
+    // Gradient
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
+    grad.addColorStop(0, d.color + 'cc');
+    grad.addColorStop(1, d.color + '66');
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle + gap / 2, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    // White border
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle + gap / 2, endAngle);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(0,40,60,0.5)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Percentage label
+    if (d.val > 2) {
+      const mid = startAngle + slice / 2;
+      const lx = cx + (r * 0.65) * Math.cos(mid);
+      const ly = cy + (r * 0.65) * Math.sin(mid);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px Orbitron, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.7)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(Math.round(d.val / total * 100) + '%', lx, ly);
+      ctx.shadowBlur = 0;
+    }
+
+    startAngle += slice;
+  });
+
+  // Center circle
+  const cGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 55);
+  cGrad.addColorStop(0, '#011627');
+  cGrad.addColorStop(1, '#003a52');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 55, 0, 2 * Math.PI);
+  ctx.fillStyle = cGrad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,229,255,0.4)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 18px Orbitron, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(Math.round(correct / 50 * 100) + '%', cx, cy - 10);
+  ctx.fillStyle = 'rgba(224,247,250,0.5)';
+  ctx.font = '10px Exo 2, sans-serif';
+  ctx.fillText('SCORE', cx, cy + 10);
+}
+
+function buildReview() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  for (let i = 1; i <= 50; i++) {
+    const a = attempted[i];
+    const q = blockQuestions[i - 1];
+    const div = document.createElement('div');
+
+    let cls, icon, detail;
+    if (a.skipped) {
+      cls = 'r-skip'; icon = '⏭️';
+      detail = `<span class="r-correct-lbl">Correct Answer: ${q.opts[q.ans]}</span>`;
+    } else if (a.correct) {
+      cls = 'r-correct'; icon = '✅';
+      detail = `<span class="r-correct-lbl">Your Answer: ${q.opts[a.selected]} ✓</span>`;
+    } else {
+      cls = 'r-wrong'; icon = '❌';
+      detail = `<span class="r-your">Your Answer: ${q.opts[a.selected]}</span> &nbsp;|&nbsp; <span class="r-correct-lbl">Correct: ${q.opts[q.ans]}</span>`;
+    }
+
+    div.className = `review-item ${cls}`;
+    div.style.animationDelay = (i * 0.02) + 's';
+    div.innerHTML = `
+      <div class="review-q">${icon} Q${i}. ${q.q}</div>
+      <div class="review-detail"><span style="color:rgba(224,247,250,0.4);font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;">${q.cat}</span> &nbsp;|&nbsp; ${detail}</div>
+    `;
+    list.appendChild(div);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#ffd700', '#00e5ff', '#39ff14', '#ff6b6b', '#a29bfe', '#fd79a8', '#ffffff'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (8 + Math.random() * 10) + 'px';
+      piece.style.height = (8 + Math.random() * 10) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+      piece.style.animationDelay = '0s';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }, i * 60);
+  }
+}
+
+function playAgain() {
+  location.reload();
+}
+</script>
+</body>
+</html>
